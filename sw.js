@@ -1,6 +1,6 @@
 /* 应用外壳缓存：网络优先（保证每次打开拿到最新版），断网时回退缓存。
-   记账数据在云端 + 浏览器本地缓存里，不经过 SW。 */
-const CACHE = "wanghaha-ledger-v3";
+   记账数据存在你自己浏览器本地，不经过 SW。 */
+const CACHE = "wanghaha-ledger-v4";
 const ASSETS = ["./", "./index.html", "./vendor/xlsx.min.js", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", function(e){

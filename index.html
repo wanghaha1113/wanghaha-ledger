@@ -85,6 +85,32 @@
   .edit-banner.show{display:flex}
   .edit-banner .info{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .edit-banner button{border:none;background:#eef0f3;color:var(--ink);border-radius:8px;padding:6px 12px;font-size:12px;flex:0 0 auto}
+  /* 自定义下拉：iPhone Safari 也能点开选择 */
+  .combo{position:relative}
+  .combo .caret{position:absolute;right:2px;top:0;height:100%;width:40px;border:none;background:none;
+    color:var(--sub);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .combo input{padding-right:42px!important}
+  .combo-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;
+    background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);
+    max-height:260px;overflow:auto;padding:6px}
+  .combo-menu.open{display:block}
+  .combo-menu .opt{display:block;width:100%;text-align:left;border:none;background:none;
+    padding:10px 12px;font-size:15px;color:var(--ink);border-radius:8px}
+  .combo-menu .opt:active,.combo-menu .opt:hover{background:var(--chip);color:var(--chipink)}
+  .combo-menu .no-opt{padding:10px 12px;font-size:13px;color:var(--sub)}
+  /* 常用词管理 */
+  .mgr{margin-top:8px}
+  .mgr .grp{background:#fff;border-radius:12px;margin:8px 16px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .mgr .grp .gt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .mgr .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .mgr .chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);color:var(--chipink);
+    border-radius:16px;padding:5px 6px 5px 11px;font-size:13px}
+  .mgr .chip .x{border:none;background:rgba(0,0,0,.06);color:var(--chipink);width:18px;height:18px;
+    border-radius:50%;line-height:1;font-size:13px;cursor:pointer}
+  .mgr .addrow{display:flex;gap:6px;margin-top:10px}
+  .mgr .addrow input{flex:1;min-width:0;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+  .mgr .addrow button{flex:0 0 auto;border:none;background:var(--brand);color:#fff;border-radius:8px;
+    padding:8px 14px;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -142,26 +168,28 @@
         <input id="a-item" type="text" placeholder="如：nb鞋 / 火锅 / 拼车">
       </div>
       <div class="field">
-        <label>类别标签（可输入自定义）</label>
-        <input id="a-cat" list="cat-list" placeholder="选择或输入">
-        <datalist id="cat-list"></datalist>
+        <label>类别标签（点右边 ▾ 选，也可自己输入）</label>
+        <div class="combo" data-key="cat">
+          <input id="a-cat" placeholder="点▾选择或自己输入" autocomplete="off">
+          <button type="button" class="caret" data-caret="cat">▾</button>
+          <div class="combo-menu" id="cat-list"></div>
+        </div>
       </div>
       <div class="field">
-        <label>消费平台（线下消费可填"线下"，或留空）</label>
-        <input id="a-platform" list="platform-list" placeholder="选择或输入">
-        <datalist id="platform-list">
-          <option value="淘宝"><option value="京东"><option value="美团">
-          <option value="抖音"><option value="小红书"><option value="支付宝">
-          <option value="微信"><option value="线下">
-        </datalist>
+        <label>消费平台（点右边 ▾ 选，也可自己输入）</label>
+        <div class="combo" data-key="platform">
+          <input id="a-platform" placeholder="点▾选择或自己输入" autocomplete="off">
+          <button type="button" class="caret" data-caret="platform">▾</button>
+          <div class="combo-menu" id="platform-list"></div>
+        </div>
       </div>
       <div class="field">
-        <label>资金来源</label>
-        <input id="a-fund" list="fund-list" placeholder="选择或输入">
-        <datalist id="fund-list">
-          <option value="平台信用付"><option value="花呗"><option value="信用卡">
-          <option value="银行卡"><option value="现金">
-        </datalist>
+        <label>资金来源（点右边 ▾ 选，也可自己输入）</label>
+        <div class="combo" data-key="fund">
+          <input id="a-fund" placeholder="点▾选择或自己输入" autocomplete="off">
+          <button type="button" class="caret" data-caret="fund">▾</button>
+          <div class="combo-menu" id="fund-list"></div>
+        </div>
       </div>
       <div class="field" id="link-wrap" style="display:none">
         <label>关联原订单（冲减哪笔支出）</label>
@@ -213,6 +241,26 @@
       <button class="btn danger mini" id="del-ledger" style="margin-top:8px">删除当前账本</button>
       <button class="btn danger mini" id="clear-ledger" style="margin-top:8px">清空当前账本所有记录</button>
 
+      <div class="sec-title">管理常用词（点 ▾ 看到的那些选项，在这里加或删）</div>
+      <div class="mgr" id="mgr-box">
+        <div class="grp">
+          <div class="gt">类别标签</div>
+          <div class="chips" data-mgr="cat"></div>
+          <div class="addrow"><input data-addin="cat" placeholder="输入新类别，如：医疗"><button data-addbtn="cat">添加</button></div>
+        </div>
+        <div class="grp">
+          <div class="gt">消费平台</div>
+          <div class="chips" data-mgr="platform"></div>
+          <div class="addrow"><input data-addin="platform" placeholder="输入新平台，如：拼多多"><button data-addbtn="platform">添加</button></div>
+        </div>
+        <div class="grp">
+          <div class="gt">资金来源</div>
+          <div class="chips" data-mgr="fund"></div>
+          <div class="addrow"><input data-addin="fund" placeholder="输入新来源，如：微信零钱"><button data-addbtn="fund">添加</button></div>
+        </div>
+        <div class="hint">这里改的选项会在本机保存，并跟着"导出备份 JSON"一起走；换设备导入备份后选项也在。每类至少保留 1 项。</div>
+      </div>
+
       <div class="sec-title">数据导入 / 导出（换设备、备份都用它）</div>
       <div class="hint">导入支持两种文件：<br>① 本应用导出的 <b>.xlsx</b>（标准列：日期/类型/金额/项目/类别/消费平台/资金来源/备注；也兼容旧版"支付方式"单列）<br>② 本应用导出的 <b>备份.json</b>（含全部账本，用于完整恢复；也兼容旧版备份，会自动把"支付方式"拆成平台+资金来源）</div>
       <button class="btn sec mini" id="btn-imp" style="margin-top:8px">导入文件（Excel / 备份）</button>
@@ -243,7 +291,7 @@
 /* ============ 基础配置 ============ */
 const KEY_V2="wanghaha_ledger_v2";   /* 新版数据，与原版互不干扰 */
 const KEY_V1="ledger_data_v1";       /* 原版数据（只读迁移用，绝不改动） */
-const CATS=["童装童鞋","母婴用品","餐饮美食","交通出行","日用百货","服饰鞋包","数码家电","其他"];
+const DEFAULT_OPTS={cat:["童装童鞋","母婴用品","餐饮美食","交通出行","日用百货","服饰鞋包","数码家电","其他"],platform:["淘宝","京东","美团","抖音","小红书","支付宝","微信","线下"],fund:["平台信用付","花呗","信用卡","银行卡","现金"]};
 const ICON={"童装童鞋":"👟","母婴用品":"🍼","餐饮美食":"🍜","交通出行":"🚗","日用百货":"🧴","服饰鞋包":"👕","数码家电":"📱","其他":"📦"};
 const fmt=n=>"¥"+(+n).toFixed(2);
 const $=s=>document.querySelector(s);
@@ -308,11 +356,111 @@ function save(d){localStorage.setItem(KEY_V2,JSON.stringify(d||D));}
 const activeTxns=()=>D.txns.filter(x=>x.ledgerId===D.active);
 const ledgerName=id=>(D.ledgers.find(l=>l.id===id)||{}).name||"未命名";
 
+/* ============ 常用词选项（可自行增删，存本机，随备份走） ============ */
+const KEY_OPT="wanghaha_options_v1";
+function loadOpts(){
+  let o=null;
+  try{o=JSON.parse(localStorage.getItem(KEY_OPT));}catch(e){}
+  const def=DEFAULT_OPTS;
+  const clean=arr=>Array.isArray(arr)?arr.filter(x=>typeof x==="string"&&x.trim()):[];
+  const out={
+    cat:    clean(o&&o.cat).length?clean(o.cat):def.cat.slice(),
+    platform:clean(o&&o.platform).length?clean(o.platform):def.platform.slice(),
+    fund:   clean(o&&o.fund).length?clean(o.fund):def.fund.slice()
+  };
+  return out;
+}
+let OPT=loadOpts();
+function saveOpts(){localStorage.setItem(KEY_OPT,JSON.stringify(OPT));}
+function loadOptsFromBackup(o){
+  const def=DEFAULT_OPTS;
+  const clean=arr=>Array.isArray(arr)?arr.filter(x=>typeof x==="string"&&x.trim()):[];
+  return{
+    cat:clean(o&&o.cat).length?clean(o.cat):def.cat.slice(),
+    platform:clean(o&&o.platform).length?clean(o.platform):def.platform.slice(),
+    fund:clean(o&&o.fund).length?clean(o.fund):def.fund.slice()
+  };
+}
+
+/* 渲染记一笔页三个自定义下拉的选项 */
+function renderCombos(){
+  [["cat","#cat-list","#a-cat"],["platform","#platform-list","#a-platform"],["fund","#fund-list","#a-fund"]].forEach(([key,menuSel,inpSel])=>{
+    const menu=$(menuSel);if(!menu)return;
+    menu.innerHTML="";
+    const vals=OPT[key]||[];
+    if(!vals.length){menu.innerHTML='<div class="no-opt">（还没有选项，去"更多→管理常用词"加）</div>';return;}
+    vals.forEach(v=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="opt";b.textContent=v;
+      b.onclick=()=>{$(inpSel).value=v;menu.classList.remove("open");};
+      menu.appendChild(b);
+    });
+  });
+}
+/* 展开/收起下拉：点箭头切换；点输入框也展开；点别处收起 */
+function bindCombos(){
+  document.querySelectorAll("[data-caret]").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      const key=btn.getAttribute("data-caret");
+      const menu=$("#"+key+"-list");
+      const willOpen=!menu.classList.contains("open");
+      document.querySelectorAll(".combo-menu").forEach(m=>m.classList.remove("open"));
+      if(willOpen){renderCombos();menu.classList.add("open");}
+    });
+  });
+  [["cat","#a-cat","#cat-list"],["platform","#a-platform","#platform-list"],["fund","#a-fund","#fund-list"]].forEach(([key,inpSel,menuSel])=>{
+    const inp=$(inpSel);if(!inp)return;
+    inp.addEventListener("focus",()=>{
+      document.querySelectorAll(".combo-menu").forEach(m=>m.classList.remove("open"));
+      renderCombos();$(menuSel).classList.add("open");
+    });
+  });
+  document.addEventListener("click",e=>{
+    if(!e.target.closest(".combo"))document.querySelectorAll(".combo-menu").forEach(m=>m.classList.remove("open"));
+  });
+}
+/* 渲染"管理常用词"区块 */
+function renderMgr(){
+  ["cat","platform","fund"].forEach(key=>{
+    const box=document.querySelector('[data-mgr="'+key+'"]');if(!box)return;
+    box.innerHTML="";
+    (OPT[key]||[]).forEach((v,i)=>{
+      const chip=document.createElement("span");chip.className="chip";
+      const txt=document.createElement("span");txt.textContent=v;
+      const x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";
+      x.title="删除";
+      x.onclick=()=>{
+        if(OPT[key].length<=1){alert("这类至少要留 1 个选项");return;}
+        if(confirm('删除选项"'+v+'"？已记的账不受影响。')){
+          OPT[key].splice(i,1);saveOpts();renderMgr();renderCombos();
+        }
+      };
+      chip.appendChild(txt);chip.appendChild(x);box.appendChild(chip);
+    });
+  });
+}
+function bindMgr(){
+  ["cat","platform","fund"].forEach(key=>{
+    const btn=document.querySelector('[data-addbtn="'+key+'"]');
+    const inp=document.querySelector('[data-addin="'+key+'"]');
+    if(!btn||!inp)return;
+    const doAdd=()=>{
+      const v=inp.value.trim();
+      if(!v){alert("先输入要添加的内容");return;}
+      if(OPT[key].some(x=>x===v)){alert("已经有这个选项了");inp.value="";return;}
+      OPT[key].push(v);saveOpts();inp.value="";renderMgr();renderCombos();
+    };
+    btn.onclick=doAdd;
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();doAdd();}});
+  });
+}
+
 /* ============ 初始化下拉 ============ */
 function initSelects(){
   const fc=$("#f-cat");
-  CATS.forEach(c=>{fc.insertAdjacentHTML("beforeend",`<option>${c}</option>`);});
-  const dl=$("#cat-list");CATS.forEach(c=>dl.insertAdjacentHTML("beforeend",`<option value="${c}">`));
+  fc.innerHTML='<option value="">全部分类</option>';
+  (OPT.cat||[]).forEach(c=>{fc.insertAdjacentHTML("beforeend",`<option>${c}</option>`);});
   const years=[...new Set(D.txns.map(x=>x.date.slice(0,4)))].sort().reverse();
   if(!years.includes(curYear()))years.unshift(curYear());
   const fy=$("#f-year"),sy=$("#stat-year");
@@ -560,9 +708,16 @@ $("#imp-file").onchange=e=>{
         if(obj&&obj.ledgers&&Array.isArray(obj.txns)){
           if(confirm("这是完整备份，将覆盖当前全部账本与数据，确定恢复？")){
             obj.txns=obj.txns.map(migrateTxn);
+            let restoredOpt=null;
+            if(obj._options&&typeof obj._options==="object"){
+              restoredOpt=loadOptsFromBackup(obj._options);
+              OPT=restoredOpt;saveOpts();
+              delete obj._options;
+            }
             D=obj;
             if(!D.active||!D.ledgers.find(l=>l.id===D.active))D.active=D.ledgers[0].id;
-            save();refreshLedgerSel();afterChange();alert("已从备份恢复 ✓");
+            save();refreshLedgerSel();renderCombos();renderMgr();afterChange();
+            alert("已从备份恢复 ✓"+(restoredOpt?"（含常用词选项）":""));
           }
         }else{
           const txns=Array.isArray(obj)?obj:(obj.txns||[]);
@@ -588,7 +743,8 @@ $("#btn-exp-xlsx").onclick=()=>{
   XLSX.writeFile(wb,`王哈哈记账_${ledgerName(D.active)}_${todayStr()}.xlsx`);
 };
 $("#btn-exp-json").onclick=()=>{
-  const blob=new Blob([JSON.stringify(D,null,2)],{type:"application/json"});
+  const backup={...D,_options:OPT};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download=`王哈哈记账备份_${todayStr()}.json`;a.click();URL.revokeObjectURL(a.href);
 };
@@ -613,6 +769,7 @@ function afterChange(){
   renderBill();renderStat();
 }
 initSelects();
+renderCombos();bindCombos();renderMgr();bindMgr();
 resetForm();
 renderBill();renderStat();
 </script>
